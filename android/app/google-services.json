@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "690470869616",
+    "project_id": "fashion-shop-4aa32",
+    "storage_bucket": "fashion-shop-4aa32.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:690470869616:android:b530f8bfd0aa404132f2b5",
+        "android_client_info": {
+          "package_name": "com.example.fashion_shop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAstuhZkccEdZGapuTYWfMXSPBd37_cFtw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
