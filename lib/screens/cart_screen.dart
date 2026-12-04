@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/cart_item.dart';
 import '../services/cart_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/clothing_image.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -63,18 +64,14 @@ class _CartScreenState extends State<CartScreen> {
                 color: const Color(0xFFF1F5F2),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Image.asset(
-                clothing.imageUrl,
+
+              // Affichage des images locales et importées
+              child: ClothingImage(
+                imageUrl: clothing.imageUrl,
                 fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Icon(
-                    Icons.checkroom,
-                    color: AppTheme.primary,
-                    size: 40,
-                  );
-                },
               ),
             ),
+
             const SizedBox(width: 16),
 
             Expanded(
@@ -89,12 +86,16 @@ class _CartScreenState extends State<CartScreen> {
                       color: AppTheme.darkGreen,
                     ),
                   ),
+
                   const SizedBox(height: 8),
+
                   Text(
                     'Taille ${clothing.size}',
                     style: const TextStyle(color: Colors.grey),
                   ),
+
                   const SizedBox(height: 8),
+
                   Text(
                     '${clothing.price.toStringAsFixed(0)} DH',
                     style: const TextStyle(
@@ -154,6 +155,7 @@ class _CartScreenState extends State<CartScreen> {
                       color: AppTheme.darkGreen,
                     ),
                   ),
+
                   const SizedBox(height: 8),
 
                   Text(
@@ -174,7 +176,9 @@ class _CartScreenState extends State<CartScreen> {
                                   size: 80,
                                   color: AppTheme.primary,
                                 ),
+
                                 SizedBox(height: 16),
+
                                 Text(
                                   'Ton panier est vide',
                                   style: TextStyle(fontSize: 20),
@@ -211,6 +215,7 @@ class _CartScreenState extends State<CartScreen> {
                             ),
                           ),
                         ),
+
                         Text(
                           '${total.toStringAsFixed(0)} DH',
                           style: const TextStyle(

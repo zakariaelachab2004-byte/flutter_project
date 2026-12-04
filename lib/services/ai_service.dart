@@ -1,12 +1,9 @@
-
 import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:typed_data';
 
 @JS('classifyClothing')
-external JSPromise<JSString> classifyClothing(
-  JSString imageData,
-);
+external JSPromise<JSString> classifyClothing(JSString imageData);
 
 class ClassificationResult {
   final String category;
@@ -21,21 +18,14 @@ class ClassificationResult {
 }
 
 class AIService {
-  Future<ClassificationResult> classifyImage(
-    Uint8List imageBytes,
-  ) async {
+  Future<ClassificationResult> classifyImage(Uint8List imageBytes) async {
     final base64Image = base64Encode(imageBytes);
 
-    final imageData =
-        'data:image/jpeg;base64,$base64Image';
+    final imageData = 'data:image/jpeg;base64,$base64Image';
 
-    final response = await classifyClothing(
-      imageData.toJS,
-    ).toDart;
+    final response = await classifyClothing(imageData.toJS).toDart;
 
-    final data = jsonDecode(
-      response.toDart,
-    ) as Map<String, dynamic>;
+    final data = jsonDecode(response.toDart) as Map<String, dynamic>;
 
     return ClassificationResult(
       category: data['category'] as String,

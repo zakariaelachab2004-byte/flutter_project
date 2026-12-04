@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../models/clothing.dart';
 import '../theme/app_theme.dart';
+import 'clothing_image.dart';
 
 class ClothingCard extends StatelessWidget {
   final Clothing clothing;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
-  const ClothingCard({super.key, required this.clothing, this.onTap});
+  const ClothingCard({super.key, required this.clothing, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Card(
+      elevation: 2,
       color: Colors.white,
-      elevation: 1,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
@@ -25,20 +26,14 @@ class ClothingCard extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
-                color: const Color(0xFFF1F5F2),
-                child: Image.asset(
-                  clothing.imageUrl,
+                color: Colors.grey.shade100,
+                child: ClothingImage(
+                  imageUrl: clothing.imageUrl,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return const Icon(
-                      Icons.checkroom,
-                      size: 60,
-                      color: AppTheme.primary,
-                    );
-                  },
                 ),
               ),
             ),
+
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
@@ -46,25 +41,30 @@ class ClothingCard extends StatelessWidget {
                 children: [
                   Text(
                     clothing.title,
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                      color: AppTheme.darkGreen,
                     ),
                   ),
-                  const SizedBox(height: 5),
+
+                  const SizedBox(height: 6),
+
                   Text(
-                    'Taille ${clothing.size}',
-                    style: const TextStyle(color: Colors.grey),
+                    'Taille : ${clothing.size}',
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                   ),
+
                   const SizedBox(height: 8),
+
                   Text(
                     '${clothing.price.toStringAsFixed(0)} DH',
                     style: const TextStyle(
-                      color: AppTheme.primary,
-                      fontWeight: FontWeight.bold,
                       fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primary,
                     ),
                   ),
                 ],

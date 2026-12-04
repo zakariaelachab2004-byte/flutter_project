@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/clothing.dart';
 import '../services/cart_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/clothing_image.dart';
 
 class DetailScreen extends StatefulWidget {
   final Clothing clothing;

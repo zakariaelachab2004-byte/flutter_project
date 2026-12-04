@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/profile_service.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
+import 'add_clothing_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -293,7 +294,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
 
-                const Text('Espace supporter'),
+                const SizedBox(height: 20),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: ElevatedButton.icon(
+                    onPressed: _saving
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const AddClothingScreen(),
+                              ),
+                            );
+                          },
+                    icon: const Icon(Icons.add_circle_outline),
+                    label: const Text('Ajouter un nouveau vêtement'),
+                  ),
+                ),
 
                 const SizedBox(height: 30),
 
