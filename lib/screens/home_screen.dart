@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'catalog_screen.dart';
 import '../services/auth_service.dart';
 import 'cart_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,7 +18,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<Widget> _pages = const [
     CatalogScreen(),
     CartScreen(),
-    Center(child: Text('Mon profil')),
+    ProfileScreen(),
   ];
 
   @override
