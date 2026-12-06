@@ -8,6 +8,15 @@ import 'add_clothing_screen.dart';
 import '../widgets/eagle_background.dart';
 import '../widgets/raja_verde_logo.dart';
 
+String? validatePostalCode(String? value) {
+  final postalCode = value?.trim() ?? '';
+  if (postalCode.isEmpty) return 'Champ obligatoire';
+  if (!RegExp(r'^\d+$').hasMatch(postalCode)) {
+    return 'Code postal invalide';
+  }
+  return null;
+}
+
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -247,6 +256,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     VoidCallback? onTap,
     TextInputType? keyboardType,
     List<TextInputFormatter>? formatters,
+    String? Function(String?)? validator,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
@@ -265,12 +275,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : AppTheme.surface,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
-        validator: (value) {
-          if (value == null || value.trim().isEmpty) {
-            return 'Champ obligatoire';
-          }
-          return null;
-        },
+        validator:
+            validator ??
+            (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Champ obligatoire';
+              }
+              return null;
+            },
       ),
     );
   }
@@ -487,6 +499,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           icon: Icons.local_post_office_outlined,
                           keyboardType: TextInputType.number,
                           formatters: [FilteringTextInputFormatter.digitsOnly],
+                          validator: validatePostalCode,
                         ),
                         _field(
                           label: 'Ville',
@@ -499,9 +512,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             onPressed: _saving ? null : _saveProfile,
                             icon: const Icon(Icons.check),
                             label: Text(
-                              _saving
-                                  ? 'Traitement en cours...'
-                                  : 'Valider les modifications',
+                              _saving ? 'Traitement en cours...' : 'Valider',
                             ),
                           ),
                         ),

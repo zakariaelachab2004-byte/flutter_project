@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/clothing.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/clothing_card.dart';
+import '../widgets/clothing_image.dart';
 import '../widgets/eagle_background.dart';
 import 'detail_screen.dart';
 
@@ -17,7 +17,15 @@ class CatalogScreen extends StatefulWidget {
 class _CatalogScreenState extends State<CatalogScreen> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
+  final FirestoreService _firestoreService = FirestoreService();
+  late final Stream<List<Clothing>> _clothesStream;
   String _category = 'Tous';
+
+  @override
+  void initState() {
+    super.initState();
+    _clothesStream = _firestoreService.getClothes();
+  }
 
   @override
   void dispose() {
@@ -37,7 +45,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<Clothing>>(
-      stream: FirestoreService().getClothes(),
+      stream: _clothesStream,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return const EagleBackground(
@@ -255,44 +263,96 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   else
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                      sliver: SliverLayoutBuilder(
-                        builder: (context, constraints) {
-                          final width = constraints.crossAxisExtent;
-                          final columns = width >= 1050
-                              ? 4
-                              : width >= 700
-                              ? 3
-                              : width >= 520
-                              ? 2
-                              : 1;
-                          return SliverGrid(
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: columns,
-                                  crossAxisSpacing: 14,
-                                  mainAxisSpacing: 14,
-                                  childAspectRatio: 0.72,
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final item = filtered[index];
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            decoration: BoxDecoration(
+                              color: AppTheme.surface,
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(color: AppTheme.border),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        DetailScreen(clothing: item),
+                                  ),
                                 ),
-                            delegate: SliverChildBuilderDelegate((
-                              context,
-                              index,
-                            ) {
-                              final item = filtered[index];
-                              return ClothingCard(
-                                clothing: item,
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          DetailScreen(clothing: item),
-                                    ),
-                                  );
-                                },
-                              );
-                            }, childCount: filtered.length),
+                                child: SizedBox(
+                                  height: 124,
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 112,
+                                        padding: const EdgeInsets.all(10),
+                                        color: AppTheme.paper,
+                                        child: Hero(
+                                          tag: 'clothing-${item.id}',
+                                          child: ClothingImage(
+                                            imageUrl: item.imageUrl,
+                                            fit: BoxFit.contain,
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(14),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                item.title,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontSize: 17,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 8),
+                                              Text(
+                                                'TAILLE ${item.size}',
+                                                style: const TextStyle(
+                                                  color: AppTheme.textSecondary,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Text(
+                                                '${item.price.toStringAsFixed(0)} DH',
+                                                style: const TextStyle(
+                                                  fontSize: 18,
+                                                  fontWeight: FontWeight.w900,
+                                                  color: AppTheme.luminousGreen,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      const Padding(
+                                        padding: EdgeInsets.only(right: 12),
+                                        child: Icon(
+                                          Icons.chevron_right,
+                                          color: AppTheme.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           );
-                        },
+                        }, childCount: filtered.length),
                       ),
                     ),
                 ],

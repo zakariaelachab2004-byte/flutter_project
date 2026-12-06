@@ -39,6 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
     } catch (e) {
+      debugPrint('Erreur de connexion : $e');
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
@@ -58,9 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: MediaQuery.sizeOf(context).width < 900
-          ? AppBar(title: const RajaVerdeLogo(fontSize: 20, compact: true))
-          : null,
+      appBar: AppBar(title: const RajaVerdeLogo(fontSize: 20, compact: true)),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isDesktop = constraints.maxWidth >= 900;
@@ -202,7 +201,7 @@ class _LoginForm extends StatelessWidget {
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => onLogin(),
               decoration: InputDecoration(
-                labelText: 'Mot de passe',
+                labelText: 'Password',
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -231,11 +230,8 @@ class _LoginForm extends StatelessWidget {
                         ),
                       )
                     : const Text(
-                        'SE CONNECTER',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.2,
-                        ),
+                        'Se connecter',
+                        style: TextStyle(fontWeight: FontWeight.w800),
                       ),
               ),
             ),

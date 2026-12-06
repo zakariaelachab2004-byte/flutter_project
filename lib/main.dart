@@ -44,4 +44,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-// Fin du fichier main.dart

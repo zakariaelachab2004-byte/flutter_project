@@ -19,12 +19,19 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   final CartService _cartService = CartService();
+  late final Stream<List<CartItem>> _cartStream;
 
   final List<Widget> _pages = const [
     CatalogScreen(),
     CartScreen(),
     ProfileScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _cartStream = _cartService.getCartItems();
+  }
 
   void _selectIndex(int index) {
     if (_selectedIndex != index) setState(() => _selectedIndex = index);
@@ -51,45 +58,9 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= 1024;
 
-        if (isDesktop) {
-          return Scaffold(
-            appBar: AppBar(
-              toolbarHeight: 72,
-              title: _brand(),
-              actions: [
-                _DesktopNavItem(
-                  label: 'Acheter',
-                  icon: Icons.storefront,
-                  selected: _selectedIndex == 0,
-                  onTap: () => _selectIndex(0),
-                ),
-                _CartDesktopItem(
-                  stream: _cartService.getCartItems(),
-                  selected: _selectedIndex == 1,
-                  onTap: () => _selectIndex(1),
-                ),
-                _DesktopNavItem(
-                  label: 'Profil',
-                  icon: Icons.person_outline,
-                  selected: _selectedIndex == 2,
-                  onTap: () => _selectIndex(2),
-                ),
-                const SizedBox(width: 8),
-                TextButton.icon(
-                  onPressed: () => AuthService().logout(),
-                  icon: const Icon(Icons.logout, size: 18),
-                  label: const Text('Quitter'),
-                  style: TextButton.styleFrom(foregroundColor: Colors.white),
-                ),
-                const SizedBox(width: 16),
-              ],
-            ),
-            body: IndexedStack(index: _selectedIndex, children: _pages),
-          );
-        }
-
         return Scaffold(
           appBar: AppBar(
+            toolbarHeight: isDesktop ? 72 : null,
             title: _brand(),
             actions: [
               IconButton(
@@ -100,101 +71,45 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           body: IndexedStack(index: _selectedIndex, children: _pages),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: _selectIndex,
-            backgroundColor: AppTheme.surface,
-            indicatorColor: AppTheme.primary.withValues(alpha: 0.35),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.shopping_bag_outlined),
-                selectedIcon: Icon(Icons.shopping_bag),
-                label: 'Acheter',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.shopping_cart_outlined),
-                selectedIcon: Icon(Icons.shopping_cart),
-                label: 'Panier',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                selectedIcon: Icon(Icons.person),
-                label: 'Profil',
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _DesktopNavItem extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _DesktopNavItem({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: TextButton.icon(
-        onPressed: onTap,
-        icon: Icon(icon, size: 20),
-        label: Text(label),
-        style: TextButton.styleFrom(
-          foregroundColor: selected
-              ? AppTheme.luminousGreen
-              : AppTheme.textSecondary,
-        ),
-      ),
-    );
-  }
-}
-
-class _CartDesktopItem extends StatelessWidget {
-  final Stream<List<CartItem>> stream;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _CartDesktopItem({
-    required this.stream,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<List<CartItem>>(
-      stream: stream,
-      builder: (context, snapshot) {
-        final count = snapshot.data?.length ?? 0;
-        return TextButton(
-          onPressed: onTap,
-          style: TextButton.styleFrom(
-            foregroundColor: selected
-                ? AppTheme.luminousGreen
-                : AppTheme.textSecondary,
-          ),
-          child: Row(
-            children: [
-              Badge(
-                isLabelVisible: count > 0,
-                label: Text('$count'),
-                backgroundColor: AppTheme.emerald,
-                child: const Icon(Icons.shopping_cart_outlined),
-              ),
-              const SizedBox(width: 8),
-              const Text('Panier'),
-            ],
+          bottomNavigationBar: StreamBuilder<List<CartItem>>(
+            stream: _cartStream,
+            builder: (context, snapshot) {
+              final itemCount = snapshot.data?.length ?? 0;
+              return BottomNavigationBar(
+                currentIndex: _selectedIndex,
+                onTap: _selectIndex,
+                backgroundColor: AppTheme.surface,
+                selectedItemColor: AppTheme.luminousGreen,
+                unselectedItemColor: AppTheme.textSecondary,
+                items: [
+                  const BottomNavigationBarItem(
+                    icon: Icon(Icons.shopping_bag_outlined),
+                    activeIcon: Icon(Icons.shopping_bag),
+                    label: 'Acheter',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Badge(
+                      isLabelVisible: itemCount > 0,
+                      label: Text('$itemCount'),
+                      backgroundColor: AppTheme.emerald,
+                      child: const Icon(Icons.shopping_cart_outlined),
+                    ),
+                    activeIcon: Badge(
+                      isLabelVisible: itemCount > 0,
+                      label: Text('$itemCount'),
+                      backgroundColor: AppTheme.emerald,
+                      child: const Icon(Icons.shopping_cart),
+                    ),
+                    label: 'Panier',
+                  ),
+                  const BottomNavigationBarItem(
+                    icon: Icon(Icons.person_outline),
+                    activeIcon: Icon(Icons.person),
+                    label: 'Profil',
+                  ),
+                ],
+              );
+            },
           ),
         );
       },

@@ -22,31 +22,55 @@ class CartService {
   Future<void> addToCart(Clothing clothing) async {
     await _getCart().add({
       'clothingId': clothing.id,
+      'clothing': {
+        'title': clothing.title,
+        'category': clothing.category,
+        'size': clothing.size,
+        'brand': clothing.brand,
+        'price': clothing.price,
+        'imageUrl': clothing.imageUrl,
+      },
       'addedAt': FieldValue.serverTimestamp(),
     });
   }
 
-  // Récupérer les vêtements du panier
+  static double calculateTotal(Iterable<CartItem> items) {
+    return items.fold<double>(0, (total, item) => total + item.clothing.price);
+  }
+
   Stream<List<CartItem>> getCartItems() {
     return _getCart().snapshots().asyncMap((snapshot) async {
-      final items = <CartItem>[];
+      final items = await Future.wait(
+        snapshot.docs.map((doc) async {
+          final data = doc.data();
+          final savedClothing = data['clothing'];
 
-      for (final doc in snapshot.docs) {
-        final clothingId = doc.data()['clothingId'] as String;
+          if (savedClothing is Map<String, dynamic>) {
+            return CartItem(
+              id: doc.id,
+              clothing: Clothing.fromMap(
+                data['clothingId'] as String,
+                savedClothing,
+              ),
+            );
+          }
 
-        final clothingDoc = await _db
-            .collection('clothes')
-            .doc(clothingId)
-            .get();
+          final clothingId = data['clothingId'] as String;
+          final clothingDoc = await _db
+              .collection('clothes')
+              .doc(clothingId)
+              .get();
 
-        if (clothingDoc.exists) {
-          items.add(
-            CartItem(id: doc.id, clothing: Clothing.fromFirestore(clothingDoc)),
+          if (!clothingDoc.exists) return null;
+
+          return CartItem(
+            id: doc.id,
+            clothing: Clothing.fromFirestore(clothingDoc),
           );
-        }
-      }
+        }),
+      );
 
-      return items;
+      return items.whereType<CartItem>().toList();
     });
   }
 

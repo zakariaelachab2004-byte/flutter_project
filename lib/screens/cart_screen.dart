@@ -134,10 +134,7 @@ class _CartScreenState extends State<CartScreen> {
 
         final items = snapshot.data!;
 
-        final total = items.fold<double>(
-          0,
-          (sum, item) => sum + item.clothing.price,
-        );
+        final total = CartService.calculateTotal(items);
 
         return EagleBackground(
           compact: true,

@@ -20,10 +20,12 @@ class Clothing {
   });
 
   factory Clothing.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data()!;
+    return Clothing.fromMap(doc.id, doc.data()!);
+  }
 
+  factory Clothing.fromMap(String id, Map<String, dynamic> data) {
     return Clothing(
-      id: doc.id,
+      id: id,
       title: data['title'] as String,
       category: data['category'] as String,
       size: data['size'] as String,
