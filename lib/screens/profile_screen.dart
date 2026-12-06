@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../services/profile_service.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import 'add_clothing_screen.dart';
+import '../widgets/eagle_background.dart';
+import '../widgets/raja_verde_logo.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -209,6 +212,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Widget _profileAction({
+    required IconData icon,
+    required String title,
+    required VoidCallback? onTap,
+    bool danger = false,
+  }) {
+    final color = danger ? const Color(0xFFFF8A80) : Colors.white;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: danger ? const Color(0x66FF8A80) : AppTheme.border,
+        ),
+      ),
+      child: ListTile(
+        leading: Icon(icon, color: color),
+        title: Text(
+          title,
+          style: TextStyle(color: color, fontWeight: FontWeight.w700),
+        ),
+        trailing: Icon(Icons.chevron_right, color: color),
+        onTap: onTap,
+      ),
+    );
+  }
+
   Widget _field({
     required String label,
     required TextEditingController controller,
@@ -216,6 +246,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     bool readOnly = false,
     VoidCallback? onTap,
     TextInputType? keyboardType,
+    List<TextInputFormatter>? formatters,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
@@ -224,13 +255,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         readOnly: readOnly,
         onTap: onTap,
         keyboardType: keyboardType,
+        inputFormatters: formatters,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon, color: AppTheme.primary),
           filled: true,
           fillColor: readOnly && onTap == null
-              ? Colors.grey.shade200
-              : Colors.white,
+              ? AppTheme.surfaceSecondary
+              : AppTheme.surface,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
         validator: (value) {
@@ -263,169 +295,280 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_loadError) {
       return const Center(child: Text('Impossible de charger le profil'));
     }
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 650),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              children: [
-                const CircleAvatar(
-                  radius: 45,
-                  backgroundColor: Color(0xFFE1EFE5),
-                  child: Icon(
-                    Icons.person_outline,
-                    color: AppTheme.primary,
-                    size: 50,
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                const Text(
-                  'Mon profil',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.darkGreen,
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton.icon(
-                    onPressed: _saving
-                        ? null
-                        : () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const AddClothingScreen(),
-                              ),
-                            );
-                          },
-                    icon: const Icon(Icons.add_circle_outline),
-                    label: const Text('Ajouter un nouveau vêtement'),
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Informations personnelles',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.darkGreen,
-                        ),
+    return EagleBackground(
+      compact: true,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 980),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isDesktop = constraints.maxWidth >= 760;
+                  final header = Container(
+                    height: 210,
+                    padding: const EdgeInsets.all(26),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppTheme.darkGreen,
+                          AppTheme.emerald,
+                          AppTheme.surface,
+                        ],
                       ),
-
-                      const SizedBox(height: 24),
-
-                      _field(
-                        label: 'Login',
-                        controller: _login,
-                        icon: Icons.person_outline,
-                        readOnly: true,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(
+                        color: AppTheme.gold.withValues(alpha: 0.55),
                       ),
-
-                      _field(
-                        label: "Date d'anniversaire",
-                        controller: _birthday,
-                        icon: Icons.calendar_today,
-                        readOnly: true,
-                        onTap: _selectBirthday,
-                      ),
-
-                      _field(
-                        label: 'Adresse',
-                        controller: _address,
-                        icon: Icons.location_on_outlined,
-                      ),
-
-                      _field(
-                        label: 'Code postal',
-                        controller: _postalCode,
-                        icon: Icons.local_post_office_outlined,
-                        keyboardType: TextInputType.number,
-                      ),
-
-                      _field(
-                        label: 'Ville',
-                        controller: _city,
-                        icon: Icons.location_city,
-                      ),
-
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: ElevatedButton.icon(
-                          onPressed: _saving ? null : _saveProfile,
-                          icon: const Icon(Icons.check),
-                          label: Text(
-                            _saving
-                                ? 'Traitement en cours...'
-                                : 'Valider les modifications',
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 48,
+                          backgroundColor: Colors.white.withValues(alpha: 0.14),
+                          child: const Icon(
+                            Icons.person,
+                            size: 52,
+                            color: Colors.white,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                Card(
-                  color: Colors.white,
-                  child: ListTile(
-                    leading: const Icon(
-                      Icons.lock_outline,
-                      color: AppTheme.primary,
+                        const SizedBox(width: 20),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _login.text,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              const Text(
+                                'GREEN NATION',
+                                style: TextStyle(
+                                  color: AppTheme.gold,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 2,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              const Text(
+                                'Espace supporter',
+                                style: TextStyle(color: AppTheme.textSecondary),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const RajaVerdeLogo(fontSize: 20, compact: true),
+                      ],
                     ),
-                    title: const Text('Changer le mot de passe'),
-                    trailing: const Icon(
-                      Icons.chevron_right,
-                      color: AppTheme.primary,
-                    ),
-                    onTap: _saving ? null : _showPasswordDialog,
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: OutlinedButton.icon(
-                    onPressed: _saving
+                  );
+                  final aiCard = InkWell(
+                    onTap: _saving
                         ? null
-                        : () async {
-                            await AuthService().logout();
-                          },
-                    icon: const Icon(Icons.logout),
-                    label: const Text('Se déconnecter'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.red,
-                      side: const BorderSide(color: Colors.red),
+                        : () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AddClothingScreen(),
+                            ),
+                          ),
+                    child: Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppTheme.darkGreen, AppTheme.emerald],
+                        ),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: AppTheme.luminousGreen.withValues(alpha: 0.65),
+                        ),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(
+                            Icons.auto_awesome,
+                            size: 34,
+                            color: Colors.white,
+                          ),
+                          SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Ajouter un nouveau vêtement',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 17,
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  'AI POWERED',
+                                  style: TextStyle(
+                                    color: AppTheme.luminousGreen,
+                                    letterSpacing: 1.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.arrow_forward),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
-              ],
+                  );
+                  final personal = Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Informations personnelles',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        _field(
+                          label: 'Login',
+                          controller: _login,
+                          icon: Icons.person_outline,
+                          readOnly: true,
+                        ),
+                        TextFormField(
+                          initialValue: 'password',
+                          obscureText: true,
+                          readOnly: true,
+                          decoration: InputDecoration(
+                            labelText: 'Mot de passe',
+                            prefixIcon: const Icon(
+                              Icons.lock_outline,
+                              color: AppTheme.primary,
+                            ),
+                            filled: true,
+                            fillColor: AppTheme.surfaceSecondary,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        _field(
+                          label: "Date d'anniversaire",
+                          controller: _birthday,
+                          icon: Icons.calendar_today,
+                          readOnly: true,
+                          onTap: _selectBirthday,
+                        ),
+                        _field(
+                          label: 'Adresse',
+                          controller: _address,
+                          icon: Icons.location_on_outlined,
+                        ),
+                        _field(
+                          label: 'Code postal',
+                          controller: _postalCode,
+                          icon: Icons.local_post_office_outlined,
+                          keyboardType: TextInputType.number,
+                          formatters: [FilteringTextInputFormatter.digitsOnly],
+                        ),
+                        _field(
+                          label: 'Ville',
+                          controller: _city,
+                          icon: Icons.location_city,
+                        ),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: _saving ? null : _saveProfile,
+                            icon: const Icon(Icons.check),
+                            label: Text(
+                              _saving
+                                  ? 'Traitement en cours...'
+                                  : 'Valider les modifications',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+
+                  return Column(
+                    children: [
+                      header,
+                      const SizedBox(height: 16),
+                      aiCard,
+                      const SizedBox(height: 16),
+                      isDesktop
+                          ? Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 3, child: personal),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      _profileAction(
+                                        icon: Icons.lock_outline,
+                                        title: 'Changer le mot de passe',
+                                        onTap: _saving
+                                            ? null
+                                            : _showPasswordDialog,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      _profileAction(
+                                        icon: Icons.logout,
+                                        title: 'Se déconnecter',
+                                        danger: true,
+                                        onTap: _saving
+                                            ? null
+                                            : () => AuthService().logout(),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Column(
+                              children: [
+                                personal,
+                                const SizedBox(height: 12),
+                                _profileAction(
+                                  icon: Icons.lock_outline,
+                                  title: 'Changer le mot de passe',
+                                  onTap: _saving ? null : _showPasswordDialog,
+                                ),
+                                const SizedBox(height: 12),
+                                _profileAction(
+                                  icon: Icons.logout,
+                                  title: 'Se déconnecter',
+                                  danger: true,
+                                  onTap: _saving
+                                      ? null
+                                      : () => AuthService().logout(),
+                                ),
+                              ],
+                            ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),

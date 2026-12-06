@@ -9,6 +9,8 @@ import 'package:image/image.dart' as img;
 import '../services/ai_service.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/eagle_background.dart';
+import '../widgets/raja_verde_logo.dart';
 
 class AddClothingScreen extends StatefulWidget {
   const AddClothingScreen({super.key});
@@ -177,7 +179,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
           prefixIcon: Icon(icon, color: AppTheme.primary),
           suffixIcon: readOnly ? const Icon(Icons.lock_outline) : null,
           filled: true,
-          fillColor: readOnly ? Colors.grey.shade200 : Colors.white,
+          fillColor: readOnly ? AppTheme.surfaceSecondary : AppTheme.surface,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
         validator: (value) {
@@ -215,196 +217,300 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('RAJA STORE')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 650),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Nouveau vêtement',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.darkGreen,
-                    ),
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  const Text('Enrichissez la collection RAJA STORE'),
-
-                  const SizedBox(height: 24),
-
-                  // Zone de sélection de l'image
-                  InkWell(
-                    onTap: _classifying || _saving ? null : _pickImage,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      width: double.infinity,
-                      height: 260,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppTheme.primary),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: _imageBytes == null
-                                ? const Icon(
-                                    Icons.add_photo_alternate,
-                                    size: 80,
-                                    color: AppTheme.primary,
-                                  )
-                                : Image.memory(
-                                    _imageBytes!,
-                                    fit: BoxFit.contain,
-                                  ),
+      appBar: AppBar(title: const RajaVerdeLogo(fontSize: 18, compact: true)),
+      body: EagleBackground(
+        compact: true,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 980),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Form(
+                key: _formKey,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isDesktop = constraints.maxWidth >= 760;
+                    final imageCard = InkWell(
+                      onTap: _classifying || _saving ? null : _pickImage,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        width: double.infinity,
+                        height: isDesktop ? 420 : 300,
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: AppTheme.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: _classifying
+                                ? AppTheme.luminousGreen
+                                : AppTheme.border,
+                            width: _classifying ? 2 : 1,
                           ),
-
-                          const SizedBox(height: 12),
-
-                          Text(
+                        ),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
                             _imageBytes == null
-                                ? 'Importer une image'
-                                : 'Changer l’image',
-                            style: const TextStyle(
-                              color: AppTheme.primary,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Zone de classification IA
-                  if (_classifying)
-                    const Center(
-                      child: Column(
-                        children: [
-                          CircularProgressIndicator(),
-                          SizedBox(height: 12),
-                          Text('Analyse de l’image par CLIP...'),
-                        ],
-                      ),
-                    ),
-
-                  if (_prediction != null)
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE5F3E9),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Row(
-                            children: [
-                              Icon(Icons.auto_awesome, color: AppTheme.primary),
-                              SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'Classification intelligente',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: AppTheme.darkGreen,
+                                ? const Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.add_photo_alternate_outlined,
+                                        size: 86,
+                                        color: AppTheme.luminousGreen,
+                                      ),
+                                      SizedBox(height: 14),
+                                      Text(
+                                        'Importer une image',
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.memory(
+                                      _imageBytes!,
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
+                            if (_classifying)
+                              const Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Padding(
+                                  padding: EdgeInsets.only(bottom: 8),
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: Color(0xCC03150E),
+                                      borderRadius: BorderRadius.all(
+                                        Radius.circular(10),
+                                      ),
+                                    ),
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 10,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          SizedBox(
+                                            width: 18,
+                                            height: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: AppTheme.luminousGreen,
+                                            ),
+                                          ),
+                                          SizedBox(width: 10),
+                                          Text(
+                                            'Analyse intelligente en cours',
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 12),
-
-                          Text(
-                            _prediction!.category,
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.primary,
-                            ),
-                          ),
-
-                          Text(
-                            'Score IA : '
-                            '${(_prediction!.score * 100).toStringAsFixed(2)} %',
-                          ),
-
-                          const SizedBox(height: 10),
-
-                          LinearProgressIndicator(
-                            value: _prediction!.score,
-                            color: AppTheme.primary,
-                          ),
-
-                          if (_prediction!.score < 0.5)
-                            const Padding(
-                              padding: EdgeInsets.only(top: 10),
-                              child: Text(
-                                'Prédiction incertaine. '
-                                'Essayez une image plus claire.',
-                                style: TextStyle(color: Colors.deepOrange),
+                            Positioned(
+                              right: 8,
+                              top: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 7,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.background,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: AppTheme.border),
+                                ),
+                                child: Text(
+                                  _imageBytes == null
+                                      ? 'CLIP'
+                                      : 'Changer l’image',
+                                  style: const TextStyle(
+                                    color: AppTheme.luminousGreen,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ),
                             ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
+                    );
+                    final resultCard = _prediction == null
+                        ? const SizedBox()
+                        : Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  AppTheme.surfaceSecondary,
+                                  AppTheme.surface,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppTheme.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Row(
+                                  children: [
+                                    Icon(
+                                      Icons.auto_awesome,
+                                      color: AppTheme.luminousGreen,
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'AI POWERED • Powered by CLIP',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 1,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 14),
+                                Text(
+                                  _prediction!.category,
+                                  style: const TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w900,
+                                    color: AppTheme.luminousGreen,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Score IA : ${(_prediction!.score * 100).toStringAsFixed(2)} %',
+                                  style: const TextStyle(
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                LinearProgressIndicator(
+                                  value: _prediction!.score.clamp(0, 1),
+                                  minHeight: 7,
+                                  backgroundColor: AppTheme.background,
+                                  color: AppTheme.emerald,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                if (_prediction!.score < 0.5)
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 10),
+                                    child: Text(
+                                      'Prédiction incertaine. Essayez une image plus claire.',
+                                      style: TextStyle(
+                                        color: Color(0xFFFFB74D),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          );
+                    final formFields = Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Nouveau vêtement',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Enrichissez la collection RAJAVERDE',
+                          style: TextStyle(color: AppTheme.textSecondary),
+                        ),
+                        const SizedBox(height: 20),
+                        _field(
+                          label: 'Titre',
+                          controller: _title,
+                          icon: Icons.title,
+                        ),
+                        _field(
+                          label: 'Catégorie automatique',
+                          controller: _category,
+                          icon: Icons.auto_awesome,
+                          readOnly: true,
+                        ),
+                        _field(
+                          label: 'Taille',
+                          controller: _size,
+                          icon: Icons.straighten,
+                        ),
+                        _field(
+                          label: 'Marque',
+                          controller: _brand,
+                          icon: Icons.sell_outlined,
+                        ),
+                        _field(
+                          label: 'Prix (DH)',
+                          controller: _price,
+                          icon: Icons.payments_outlined,
+                          numeric: true,
+                        ),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed:
+                                _saving || _classifying || _prediction == null
+                                ? null
+                                : _saveClothing,
+                            icon: const Icon(Icons.check),
+                            label: Text(
+                              _saving ? 'Enregistrement...' : 'Valider',
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
 
-                  const SizedBox(height: 24),
-
-                  _field(label: 'Titre', controller: _title, icon: Icons.title),
-
-                  _field(
-                    label: 'Catégorie automatique',
-                    controller: _category,
-                    icon: Icons.auto_awesome,
-                    readOnly: true,
-                  ),
-
-                  _field(
-                    label: 'Taille',
-                    controller: _size,
-                    icon: Icons.straighten,
-                  ),
-
-                  _field(
-                    label: 'Marque',
-                    controller: _brand,
-                    icon: Icons.sell_outlined,
-                  ),
-
-                  _field(
-                    label: 'Prix (DH)',
-                    controller: _price,
-                    icon: Icons.payments_outlined,
-                    numeric: true,
-                  ),
-
-                  SizedBox(
-                    width: double.infinity,
-                    height: 54,
-                    child: ElevatedButton.icon(
-                      onPressed: _saving || _classifying || _prediction == null
-                          ? null
-                          : _saveClothing,
-                      icon: const Icon(Icons.check),
-                      label: Text(_saving ? 'Enregistrement...' : 'Valider'),
-                    ),
-                  ),
-                ],
+                    if (isDesktop) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 6,
+                            child: Column(
+                              children: [
+                                imageCard,
+                                if (_prediction != null) ...[
+                                  const SizedBox(height: 16),
+                                  resultCard,
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 24),
+                          Expanded(flex: 5, child: formFields),
+                        ],
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        formFields,
+                        const SizedBox(height: 20),
+                        imageCard,
+                        if (_prediction != null) ...[
+                          const SizedBox(height: 16),
+                          resultCard,
+                        ],
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),

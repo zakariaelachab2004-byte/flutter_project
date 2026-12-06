@@ -22,7 +22,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'RAJA STORE',
+      title: 'RAJAVERDE',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       home: StreamBuilder<User?>(
@@ -44,3 +44,4 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+// Fin du fichier main.dart
